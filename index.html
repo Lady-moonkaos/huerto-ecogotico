@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huerto Ecogótico del Kaos</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--primary:#5fa85b;
+--secondary:#d4af37;
+--bg:#0d0d0d;
+--column-bg:#111;
+--header-bg:#000;
+--header-image:none;
+}
+
+body{
+margin:0;
+background:var(--bg);
+color:#eee;
+font-family:'Playfair Display',serif;
+}
+
+h1,h2,h3{
+font-family:'Cinzel',serif;
+color:var(--primary);
+}
+
+button{
+background:var(--primary);
+border:none;
+padding:6px 12px;
+cursor:pointer;
+margin:5px 0;
+font-weight:bold;
+}
+
+button:hover{background:var(--secondary);}
+
+input,textarea{
+width:100%;
+padding:6px;
+margin:5px 0;
+border-radius:5px;
+border:none;
+}
+
+/* LOGIN */
+#login{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+}
+
+/* APP */
+#app{display:none;}
+
+header{
+text-align:center;
+padding:25px;
+background:var(--header-bg);
+background-image:var(--header-image);
+background-size:cover;
+background-position:center;
+}
+
+.main-grid{
+display:grid;
+grid-template-columns:300px 1fr;
+gap:20px;
+padding:20px;
+}
+
+.sidebar,.content{
+background:var(--column-bg);
+padding:20px;
+border-radius:12px;
+border:1px solid rgba(255,255,255,0.06);
+box-shadow:0 0 8px rgba(95,168,91,0.15);
+}
+
+.sidebar:hover,.content:hover{
+box-shadow:0 0 12px var(--primary);
+}
+
+/* RECETAS */
+.recetas-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+.receta{
+background:#0f0f0f;
+padding:10px;
+border-radius:10px;
+border:1px solid rgba(255,255,255,0.05);
+box-shadow:0 0 6px rgba(212,175,55,0.15);
+}
+
+.receta img{
+width:100%;
+border-radius:8px;
+margin-bottom:5px;
+}
+
+/* CALENDARIO */
+.calendar{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:5px;
+margin-top:10px;
+}
+
+.day{
+padding:6px;
+background:#222;
+text-align:center;
+border-radius:5px;
+}
+
+.today{background:var(--secondary);}
+
+footer{
+margin-top:40px;
+padding:20px;
+text-align:center;
+border-top:1px solid #222;
+font-size:14px;
+opacity:0.7;
+}
+
+.wisdom-box{
+margin-top:10px;
+padding:10px;
+border-top:1px solid #222;
+font-style:italic;
+min-height:40px;
+}
+@media(max-width:900px){
+.main-grid{grid-template-columns:1fr;}
+.recetas-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="login">
+<h1>🌿 Huerto Ecogótico del Kaos 🖤</h1>
+<input id="user" placeholder="Usuario">
+<input id="pass" type="password" placeholder="Contraseña">
+<button onclick="login()">Entrar</button>
+</div>
+
+<div id="app">
+
+<header>
+<h1>Panel del Convento</h1>
+<button onclick="logout()">Cerrar sesión</button>
+</header>
+
+<div class="main-grid">
+
+<div class="sidebar">
+
+<h2>👤 Perfil</h2>
+<img id="profilePic" width="120" style="border-radius:50%;display:block;margin:auto">
+<input type="file" id="profileFile" accept="image/*">
+<input id="nombrePerfil" placeholder="Nombre">
+<input id="correoPerfil" placeholder="Correo">
+<button onclick="guardarPerfil()">Guardar Perfil</button>
+
+<hr>
+
+<h2>🎨 Colores</h2>
+<input type="color" id="primaryColor">
+<input type="color" id="secondaryColor">
+<input type="color" id="bgColor">
+<input type="color" id="columnColor">
+<button onclick="guardarColores()">Aplicar</button>
+
+<hr>
+
+<h2>🖼 Encabezado</h2>
+<input type="color" id="headerColor">
+<input type="file" id="headerImageFile" accept="image/*">
+<button onclick="guardarHeader()">Aplicar</button>
+<button onclick="eliminarHeaderImagen()">Eliminar Imagen</button>
+
+<hr>
+
+<h2>🌙 Fase Lunar</h2>
+<div id="moon"></div>
+<div id="moonAdvice"></div>
+
+<hr>
+
+<h2>🕰 Hora</h2>
+<div id="clock"></div>
+
+<h3>📝 Bloc</h3>
+<textarea id="blocNotas"></textarea>
+
+<h3>🕯 Sabiduría del Convento</h3>
+<div class="wisdom-box" id="wisdomText"></div>
+<button onclick="mostrarSabiduria()">Cambiar frase</button>
+
+</div>
+
+<div class="content">
+
+<h2>🍞 Recetas</h2>
+<div class="recetas-grid" id="recetas"></div>
+
+<h3>Añadir Receta</h3>
+<input id="rNombre" placeholder="Nombre receta">
+<input type="file" id="rImgFile" accept="image/*">
+<textarea id="rItems" placeholder="Ingredientes separados por coma"></textarea>
+<button onclick="guardarReceta()">Guardar Receta</button>
+
+<hr>
+
+<h2>📅 Calendario</h2>
+<div>
+<button onclick="cambiarMes(-1)">◀</button>
+<span id="mesActual"></span>
+<button onclick="cambiarMes(1)">▶</button>
+</div>
+<div class="calendar" id="calendar"></div>
+
+</div>
+</div>
+
+<footer>
+GOODES OF KAOSS © 2026 · Convento Digital Privado
+</footer>
+
+</div>
+
+<script>
+
+/* ---------- LOGIN ---------- */
+function login(){
+localStorage.setItem("logged","true");
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+init();
+}
+function logout(){
+localStorage.removeItem("logged");
+location.reload();
+}
+if(localStorage.getItem("logged")==="true"){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+init();
+}
+
+/* ---------- PERFIL ---------- */
+function guardarPerfil(){
+const file=document.getElementById("profileFile").files[0];
+const nombre=nombrePerfil.value;
+const correo=correoPerfil.value;
+
+if(file){
+const reader=new FileReader();
+reader.onload=e=>{
+localStorage.setItem("profilePic",e.target.result);
+profilePic.src=e.target.result;
+};
+reader.readAsDataURL(file);
+}
+
+localStorage.setItem("nombre",nombre);
+localStorage.setItem("correo",correo);
+}
+
+function cargarPerfil(){
+profilePic.src=localStorage.getItem("profilePic")||"";
+nombrePerfil.value=localStorage.getItem("nombre")||"";
+correoPerfil.value=localStorage.getItem("correo")||"";
+}
+
+/* ---------- COLORES ---------- */
+function guardarColores(){
+document.documentElement.style.setProperty('--primary',primaryColor.value);
+document.documentElement.style.setProperty('--secondary',secondaryColor.value);
+document.documentElement.style.setProperty('--bg',bgColor.value);
+document.documentElement.style.setProperty('--column-bg',columnColor.value);
+localStorage.setItem("colors",JSON.stringify({
+p:primaryColor.value,
+s:secondaryColor.value,
+b:bgColor.value,
+c:columnColor.value
+}));
+}
+function cargarColores(){
+let c=JSON.parse(localStorage.getItem("colors"));
+if(!c)return;
+document.documentElement.style.setProperty('--primary',c.p);
+document.documentElement.style.setProperty('--secondary',c.s);
+document.documentElement.style.setProperty('--bg',c.b);
+document.documentElement.style.setProperty('--column-bg',c.c);
+}
+
+/* ---------- HEADER ---------- */
+function guardarHeader(){
+let color=headerColor.value;
+let file=headerImageFile.files[0];
+
+document.documentElement.style.setProperty('--header-bg',color);
+
+if(file){
+let reader=new FileReader();
+reader.onload=e=>{
+document.documentElement.style.setProperty('--header-image',`url(${e.target.result})`);
+localStorage.setItem("headerImage",e.target.result);
+};
+reader.readAsDataURL(file);
+}
+
+localStorage.setItem("headerColor",color);
+}
+function eliminarHeaderImagen(){
+document.documentElement.style.setProperty('--header-image',"none");
+localStorage.removeItem("headerImage");
+}
+function cargarHeader(){
+let color=localStorage.getItem("headerColor");
+let img=localStorage.getItem("headerImage");
+if(color)document.documentElement.style.setProperty('--header-bg',color);
+if(img)document.documentElement.style.setProperty('--header-image',`url(${img})`);
+}
+
+/* ---------- RECETAS ---------- */
+function guardarReceta(){
+let recetas=JSON.parse(localStorage.getItem("recetas"))||[];
+let nombre=rNombre.value.trim();
+if(!nombre)return alert("Pon nombre");
+let items=rItems.value.split(",").map(i=>i.trim()).filter(i=>i);
+let file=rImgFile.files[0];
+
+function guardar(img){
+recetas.push({nombre,items,img});
+localStorage.setItem("recetas",JSON.stringify(recetas));
+renderRecetas();
+rNombre.value="";rItems.value="";rImgFile.value="";
+}
+
+if(file){
+let reader=new FileReader();
+reader.onload=e=>guardar(e.target.result);
+reader.readAsDataURL(file);
+}else{
+guardar("");
+}
+}
+function renderRecetas(){
+let cont=document.getElementById("recetas");
+cont.innerHTML="";
+let recetas=JSON.parse(localStorage.getItem("recetas"))||[];
+recetas.forEach((r,i)=>{
+let div=document.createElement("div");
+div.className="receta";
+div.innerHTML=`
+<img src="${r.img||''}">
+<strong>${r.nombre}</strong>
+<div>${r.items.map(it=>`<label><input type="checkbox"> ${it}</label>`).join("")}</div>
+<button onclick="eliminarReceta(${i})">Eliminar</button>
+`;
+cont.appendChild(div);
+});
+}
+function eliminarReceta(i){
+let recetas=JSON.parse(localStorage.getItem("recetas"))||[];
+recetas.splice(i,1);
+localStorage.setItem("recetas",JSON.stringify(recetas));
+renderRecetas();
+}
+
+/* ---------- CALENDARIO ---------- */
+let fecha=new Date();
+function renderCalendar(){
+let calendar=document.getElementById("calendar");
+calendar.innerHTML="";
+mesActual.innerText=fecha.toLocaleString("es",{month:"long",year:"numeric"});
+let year=fecha.getFullYear();
+let month=fecha.getMonth();
+let first=new Date(year,month,1).getDay();
+let days=new Date(year,month+1,0).getDate();
+for(let i=0;i<first;i++)calendar.innerHTML+="<div></div>";
+for(let d=1;d<=days;d++){
+let div=document.createElement("div");
+div.className="day";
+if(d===new Date().getDate() && month===new Date().getMonth())div.classList.add("today");
+div.innerText=d;
+calendar.appendChild(div);
+}
+}
+function cambiarMes(n){fecha.setMonth(fecha.getMonth()+n);renderCalendar();}
+
+/* ---------- LUNA ---------- */
+function calcularLuna(){
+let now=new Date();
+let diff=now-new Date(2001,0,1);
+let days=diff/86400000;
+let phase=(days%29.53)/29.53;
+if(phase<0.25){moon.innerText="🌑 Luna Nueva";moonAdvice.innerText="Preparar tierra";}
+else if(phase<0.5){moon.innerText="🌓 Creciente";moonAdvice.innerText="Plantar hojas";}
+else if(phase<0.75){moon.innerText="🌕 Llena";moonAdvice.innerText="Cosechar";}
+else{moon.innerText="🌗 Menguante";moonAdvice.innerText="Podar";}
+}
+
+/* ---------- RELOJ ---------- */
+setInterval(()=>clock.innerText=new Date().toLocaleTimeString(),1000);
+
+/* ---------- BLOC ---------- */
+blocNotas.addEventListener("input",()=>localStorage.setItem("bloc",blocNotas.value));
+function cargarBloc(){blocNotas.value=localStorage.getItem("bloc")||"";}
+
+/* ---------- SABIDURÍA ---------- */
+const frases=[
+"El caos también cultiva raíces.",
+"La luna guía las semillas.",
+"Disciplina es poder.",
+"Lo oscuro también florece.",
+"Cada luna trae intención."
+];
+function mostrarSabiduria(){
+wisdomText.innerText=frases[Math.floor(Math.random()*frases.length)];
+}
+
+/* ---------- INIT ---------- */
+function init(){
+cargarPerfil();
+cargarColores();
+cargarHeader();
+renderRecetas();
+renderCalendar();
+calcularLuna();
+cargarBloc();
+mostrarSabiduria();
+}
+
+</script>
+
+</body>
+</html>
